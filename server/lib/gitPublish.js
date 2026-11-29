@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { ROOT_DIR, DATA_DIR } = require("./paths");
 const gh = require("./githubAuth");
+const { codeVersion } = require("./codeVersion");
 
 const PRODUCTION_BRANCH = "main";
 const LAST_PUBLISH_FILE = path.join(DATA_DIR, ".last-publish.json");
@@ -127,7 +128,7 @@ function explainGitError(err) {
     return { code: "large", message: "أحد الملفات المرفوعة أكبر من الحد المسموح في GitHub (100 ميجابايت). احذفي الملف الكبير من اللوحة ثم أعيدي النشر." };
   }
   if (/secret|push protection|GH013|remove secret/i.test(text)) {
-    return { code: "git", message: "رفض GitHub النشر لأنه وجد ملفًا خاصًا (رمز الربط) داخل التعديلات. أغلقي اللوحة وافتحيها من جديد ثم أعيدي النشر — تُستبعد الملفات الخاصة تلقائيًا." };
+    return { code: "git", message: "رفض GitHub النشر لأنه وجد رمزًا سريًا (مثل كلمة مرور أو مفتاح) مكتوبًا داخل محتوى التعديلات نفسها. احذفي هذا النص من المحتوى ثم أعيدي النشر، أو تواصلي مع الدعم — تعديلاتك محفوظة." };
   }
   if (/403|permission|denied|not allowed|write access/i.test(text)) {
     return { code: "token", message: "رمز الربط لا يملك صلاحية الكتابة على المستودع. افتحي الإعدادات والصقي رمزًا جديدًا بصلاحية Contents: Read and write." };
@@ -271,6 +272,59 @@ async function scrubSecrets() {
   return true;
 }
 
+/**
+ * إصلاح ذاتي لحالات Git العالقة (انقطاع الكهرباء أو إغلاق الجهاز أثناء عملية سابقة):
+ * ملفات قفل قديمة، أو دمج/rebase لم يكتمل. بدونها يتوقف كل نشر لاحق.
+ */
+async function repairRepo() {
+  let gitDir;
+  try {
+    gitDir = await git(["rev-parse", "--git-dir"]);
+  } catch {
+    return;
+  }
+  if (!path.isAbsolute(gitDir)) gitDir = path.join(ROOT_DIR, gitDir);
+  for (const rel of ["index.lock", "HEAD.lock", "ORIG_HEAD.lock", "config.lock", "packed-refs.lock", `refs/heads/${PRODUCTION_BRANCH}.lock`, `refs/remotes/origin/${PRODUCTION_BRANCH}.lock`]) {
+    const lock = path.join(gitDir, rel);
+    try {
+      if (Date.now() - fs.statSync(lock).mtimeMs > 2 * 60 * 1000) {
+        fs.unlinkSync(lock);
+        logToFile(`removed stale ${rel}`);
+      }
+    } catch {
+      /* no lock */
+    }
+  }
+  const has = (name) => fs.existsSync(path.join(gitDir, name));
+  if (has("rebase-merge") || has("rebase-apply")) {
+    try {
+      await git(["rebase", "--abort"]);
+    } catch {
+      try {
+        await git(["rebase", "--quit"]);
+      } catch {
+        /* nothing else to do */
+      }
+    }
+    logToFile("aborted a leftover rebase");
+  }
+  if (has("MERGE_HEAD")) {
+    try {
+      await git(["merge", "--abort"]);
+      logToFile("aborted a leftover merge");
+    } catch {
+      /* ignore */
+    }
+  }
+  if (has("CHERRY_PICK_HEAD")) {
+    try {
+      await git(["cherry-pick", "--abort"]);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 async function ensureIdentity() {
   try {
     await git(["config", "user.email"]);
@@ -292,6 +346,7 @@ async function runPublish(j) {
 
   if (!(await isGitRepo())) throw Object.assign(new Error("مجلد الموقع ليس مستودع Git. تواصلي مع الدعم."), { code: "git" });
 
+  await repairRepo();
   await ensureLocalExcludes();
 
   step("check");
@@ -350,26 +405,101 @@ async function runPublish(j) {
   throw new Error("تعذر إكمال النشر بعد محاولتين.");
 }
 
-/** يبدأ النشر في الخلفية ويعيد حالته فورًا (أو العملية الجارية إن وُجدت). */
+/** ينفّذ النشر ويحوّل أي خطأ إلى نتيجة مفهومة (يعمل داخل عملية النشر المستقلة). */
+async function runPublishSafely(j) {
+  logToFile("publish started");
+  try {
+    const res = await runPublish(j);
+    logToFile(res.noChanges ? "no changes" : "published OK");
+    return { ok: true, ...res };
+  } catch (err) {
+    const info = err.code === "token" || err.code === "offline" || err.code === "git" ? { code: err.code, message: err.message } : explainGitError(err);
+    logToFile(`FAILED at ${j.step}: ${err.message}`);
+    return { ok: false, code: info.code, error: info.message, failedStep: j.step };
+  }
+}
+
+/**
+ * يبدأ النشر في الخلفية ويعيد حالته فورًا (أو العملية الجارية إن وُجدت).
+ * النشر نفسه يعمل في عملية node جديدة تُقرأ من القرص (publishWorker.js)،
+ * فيستخدم دائمًا أحدث كود حتى لو كانت اللوحة تعمل منذ مدة بنسخة أقدم.
+ * وإن وصل كود جديد أثناء النشر وفشل، يعاد مرة واحدة بالكود الجديد.
+ */
 function startPublish() {
   if (job && job.running) return publicJob();
   job = { id: Date.now().toString(36), running: true, step: "check", progress: null, size: "", log: [], startedAt: Date.now(), updatedAt: Date.now(), result: null };
   const j = job;
-  logToFile("publish started");
-  runPublish(j)
-    .then((res) => {
-      j.result = { ok: true, ...res };
-      logToFile(res.noChanges ? "no changes" : "published OK");
-    })
-    .catch((err) => {
-      const info = err.code === "token" || err.code === "offline" || err.code === "git" ? { code: err.code, message: err.message } : explainGitError(err);
-      j.result = { ok: false, code: info.code, error: info.message, failedStep: j.step };
-      logToFile(`FAILED at ${j.step}: ${err.message}`);
-    })
-    .finally(() => {
+  const startVersion = codeVersion();
+
+  const launch = (attempt) => {
+    const baseLog = [...j.log];
+    let result = null;
+    let buf = "";
+    let errTail = "";
+    let child;
+    try {
+      child = spawn(process.execPath, [path.join(__dirname, "publishWorker.js")], {
+        cwd: ROOT_DIR,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "pipe"],
+        env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" },
+      });
+    } catch (err) {
+      j.result = { ok: false, code: "git", error: gh.redact(err.message), failedStep: j.step };
+      j.running = false;
+      j.updatedAt = Date.now();
+      return;
+    }
+    const killer = setTimeout(() => child.kill(), PUSH_TIMEOUT + 15 * 60 * 1000);
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      buf += chunk;
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i);
+        buf = buf.slice(i + 1);
+        try {
+          const msg = JSON.parse(line);
+          if (msg.job) {
+            j.step = msg.job.step;
+            j.progress = msg.job.progress;
+            j.size = msg.job.size;
+            j.log = [...baseLog, ...(msg.job.log || [])];
+          }
+          if (msg.result) result = msg.result;
+          j.updatedAt = Date.now();
+        } catch {
+          /* not a status line */
+        }
+      }
+    });
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk) => {
+      errTail = (errTail + chunk).slice(-4000);
+    });
+    child.on("error", (err) => {
+      errTail += `\n${err.message}`;
+    });
+    child.on("close", () => {
+      clearTimeout(killer);
+      if (!result) {
+        const tail = gh.redact(errTail.trim()).split(/\r?\n/).slice(-4).join("\n");
+        logToFile(`publish worker stopped without result: ${tail}`);
+        result = { ok: false, code: "git", error: tail || "توقفت عملية النشر بشكل غير متوقع. أعيدي المحاولة — تعديلاتك محفوظة.", failedStep: j.step };
+      }
+      if (!result.ok && attempt === 1 && codeVersion() !== startVersion) {
+        j.log.push("وصل تحديث جديد للوحة أثناء النشر، إعادة المحاولة به...");
+        logToFile("code changed during publish — retrying with the new code");
+        launch(2);
+        return;
+      }
+      j.result = result;
       j.running = false;
       j.updatedAt = Date.now();
     });
+  };
+
+  launch(1);
   return publicJob();
 }
 
@@ -398,6 +528,7 @@ async function status() {
 async function syncOnStartup() {
   try {
     if (!(await isGitRepo())) return "not-a-repo";
+    await repairRepo();
     await ensureLocalExcludes();
     const branch = await git(["rev-parse", "--abbrev-ref", "HEAD"]);
     if (branch !== PRODUCTION_BRANCH) return "other-branch";
@@ -412,4 +543,4 @@ async function syncOnStartup() {
   }
 }
 
-module.exports = { ensureLocalExcludes, scrubSecrets, startPublish, publicJob, status, syncOnStartup, isGitRepo, hasChanges, runBuild };
+module.exports = { ensureLocalExcludes, scrubSecrets, repairRepo, runPublishSafely, startPublish, publicJob, status, syncOnStartup, isGitRepo, hasChanges, runBuild };

@@ -12,6 +12,10 @@ const auth = require("./lib/auth");
 const dataStore = require("./lib/dataStore");
 const gitPublish = require("./lib/gitPublish");
 const githubAuth = require("./lib/githubAuth");
+const { codeVersion } = require("./lib/codeVersion");
+
+/** بصمة الكود الذي يعمل الآن — المشغّل يعيد تشغيل اللوحة إن تغيّر الكود على القرص. */
+const RUNNING_VERSION = codeVersion();
 const { upload, uploadDoc, publicPathFor, publicDocPathFor } = require("./lib/upload");
 const {
   isNonEmptyString,
@@ -430,6 +434,11 @@ app.post("/api/upload-doc", auth.requireAuth, (req, res) => {
 // ---------- git publish ----------
 // النشر يعمل في الخلفية: البدء يعود فورًا واللوحة تتابع التقدم الحقيقي.
 // (كان طلبًا واحدًا طويلًا ينقطع إذا طال الرفع على اتصال بطيء.)
+app.get("/api/version", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ version: RUNNING_VERSION, pid: process.pid });
+});
+
 app.post("/api/publish", auth.requireAuth, (req, res) => {
   res.json({ ok: true, job: gitPublish.startPublish() });
 });

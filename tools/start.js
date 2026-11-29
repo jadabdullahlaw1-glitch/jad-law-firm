@@ -100,6 +100,23 @@ function alertUser(message) {
   }
 }
 
+/**
+ * هل اللوحة التي تعمل الآن تستخدم نفس الكود الموجود على القرص؟
+ * التحديث قد يصل أثناء عملها (مزامنة النشر تجلب كود المطور) فتبقى
+ * النسخة القديمة في الذاكرة — هنا نكتشف ذلك ونعيد التشغيل.
+ * لوحة قديمة لا تعرف /api/version تُعامل كقديمة.
+ */
+async function runningCodeIsCurrent() {
+  try {
+    const { codeVersion } = require(path.join(ROOT, "server", "lib", "codeVersion.js"));
+    const res = await get("/api/version");
+    if (!res || res.status !== 200) return false;
+    return JSON.parse(res.body).version === codeVersion();
+  } catch {
+    return false;
+  }
+}
+
 async function stopOldPanel() {
   const pids = pidsOnPort();
   if (!pids.length) return true;
@@ -234,7 +251,7 @@ async function main() {
   // اللوحة تعمل ولم يصل تحديث جديد: نفتح النافذة فقط — بلا إعادة تشغيل
   // (أسرع، ولا يُطلب تسجيل الدخول من جديد).
   const running = pidsOnPort().length > 0 && (await isOurPanel());
-  if (running && process.env.JAD_UPDATED !== "1") {
+  if (running && process.env.JAD_UPDATED !== "1" && (await runningCodeIsCurrent())) {
     openApp();
     ensureShortcut();
     say("✓ تم فتح لوحة التحكم");
