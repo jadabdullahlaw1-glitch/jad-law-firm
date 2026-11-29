@@ -3,7 +3,7 @@ const content = {
     dir: "rtl",
     langLabel: "EN",
     brand: "جاد العبدالله للمحاماة",
-    brandSub: "استشارات قانونية سعودية",
+    brandSub: "والاستشارات القانونية",
     navHome: "الرئيسية",
     navAbout: "من نحن",
     navPractices: "مجالات الاختصاص",
@@ -25,7 +25,7 @@ const content = {
     footerAddress: "الشاطئ، جيزان 82726، المملكة العربية السعودية",
     // NOTE: contact defaults above are placeholders overwritten at runtime from data/site-data.json via siteConfig
     footerText:
-      "مكتب قانوني سعودي يقدم خدمات المحاماة والاستشارات القانونية للأفراد والشركات وفق أعلى معايير المهنية والسرية والالتزام.",
+      "مكتب متخصص في تقديم الحلول القانونية للأفراد وقطاع الأعمال، من خلال خدمات المحاماة والاستشارات القانونية، بما يحفظ الحقوق ويصون المصالح، وفق منهج مهني قائم على الثقة والخصوصية.",
     siteCredit: "تصميم وبرمجة الموقع بواسطة",
     copyright: "جميع الحقوق محفوظة © 2026 جاد العبدالله للمحاماة والاستشارات القانونية.",
     heroKicker: "مكتب المحامي جاد العبدالله",
@@ -111,7 +111,7 @@ const content = {
     dir: "ltr",
     langLabel: "عربي",
     brand: "Jad Alabdullah Law Firm",
-    brandSub: "Saudi Legal Advisory",
+    brandSub: "& Legal Consultancy",
     navHome: "Home",
     navAbout: "About",
     navPractices: "Practice Areas",
@@ -132,7 +132,7 @@ const content = {
     topbarHours: "Sun to Thu, 8 AM - 3 PM",
     footerAddress: "Al Shati, Jazan 82726, Saudi Arabia",
     footerText:
-      "A Saudi law office providing litigation and legal advisory services to individuals and companies with professionalism, confidentiality, and commitment.",
+      "A law office dedicated to providing legal solutions for individuals and businesses through litigation and legal advisory services that protect rights and safeguard interests, guided by a professional approach built on trust and privacy.",
     siteCredit: "Website designed and developed by",
     copyright: "All rights reserved © 2026 Jad Alabdullah Law Firm.",
     heroKicker: "Jad Alabdullah Law Firm",
