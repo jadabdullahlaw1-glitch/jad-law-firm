@@ -298,6 +298,7 @@ const CHANGE_FREQ = {
   cases: ["weekly", "0.8"],
   case: ["monthly", "0.7"],
   blog: ["weekly", "0.8"],
+  laws: ["monthly", "0.7"],
   article: ["monthly", "0.6"],
   contact: ["yearly", "0.7"],
   privacy: ["yearly", "0.3"],

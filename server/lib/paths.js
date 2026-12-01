@@ -10,6 +10,8 @@ const UPLOADS_DIR = path.join(ROOT_DIR, "assets", "uploads");
 const UPLOADS_PUBLIC_PREFIX = "assets/uploads";
 const CASE_DOCS_DIR = path.join(ROOT_DIR, "assets", "legal-documents", "cases");
 const CASE_DOCS_PUBLIC_PREFIX = "assets/legal-documents/cases";
+const LAW_DOCS_DIR = path.join(ROOT_DIR, "assets", "legal-documents", "publications");
+const LAW_DOCS_PUBLIC_PREFIX = "assets/legal-documents/publications";
 
 module.exports = {
   ROOT_DIR,
@@ -22,4 +24,6 @@ module.exports = {
   UPLOADS_PUBLIC_PREFIX,
   CASE_DOCS_DIR,
   CASE_DOCS_PUBLIC_PREFIX,
+  LAW_DOCS_DIR,
+  LAW_DOCS_PUBLIC_PREFIX,
 };

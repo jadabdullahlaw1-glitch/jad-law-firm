@@ -109,6 +109,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jaadlegal.com/blog/" />
   </url>
   <url>
+    <loc>https://jaadlegal.com/laws/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://jaadlegal.com/laws/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jaadlegal.com/en/laws/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jaadlegal.com/laws/" />
+  </url>
+  <url>
+    <loc>https://jaadlegal.com/en/laws/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://jaadlegal.com/laws/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jaadlegal.com/en/laws/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jaadlegal.com/laws/" />
+  </url>
+  <url>
     <loc>https://jaadlegal.com/contact/</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>yearly</changefreq>

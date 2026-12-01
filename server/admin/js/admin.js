@@ -12,7 +12,7 @@ const state = {
   data: null,
   status: null,
   view: "overview",
-  search: { practices: "", cases: "", blog: "" },
+  search: { practices: "", cases: "", blog: "", laws: "" },
   drawer: null, // { collection, item, snapshot }
 };
 
@@ -172,7 +172,7 @@ function setBi(root, id, value) {
 /* ==========================================================================
    Navigation
    ========================================================================== */
-const VIEWS = ["overview", "contact", "texts", "practices", "cases", "blog", "settings"];
+const VIEWS = ["overview", "contact", "texts", "practices", "cases", "blog", "laws", "settings"];
 
 async function go(view, { force = false } = {}) {
   if (!VIEWS.includes(view)) view = "overview";
@@ -407,11 +407,31 @@ const COLLECTIONS = {
     card: (item) => ({ tag: item.category?.ar, title: item.title?.ar, sub: item.summary?.ar, foot: "" }),
     searchText: (i) => `${i.title?.ar} ${i.title?.en} ${i.category?.ar} ${i.summary?.ar}`,
   },
+  laws: {
+    noun: "نظام",
+    add: "إضافة نظام",
+    icon: "file",
+    fields: [
+      { key: "title", label: "اسم النظام", hint: "مثال: نظام التنفيذ", required: true },
+      { key: "summary", label: "وصف مختصر", hint: "سطر أو سطران عن محتوى الملف", multiline: true, rows: 3, required: true },
+    ],
+    extra: (item) => {
+      const options = (state.data?.practices || [])
+        .map((p) => `<option value="${esc(p.id)}"${item?.practice === p.id ? " selected" : ""}>${esc(p.title?.ar || p.id)}</option>`)
+        .join("");
+      return `
+      ${fieldBlock("ملف النظام (PDF)", "مطلوب — حتى 40 ميجابايت", dropHtml("law", item?.file))}
+      ${fieldBlock("يظهر أيضًا في صفحة", "اختياري — يظهر الملف تحت «أنظمة ذات صلة» في صفحة الخدمة", `<select id="f_practice"><option value="">— لا شيء —</option>${options}</select>`)}`;
+    },
+    readExtra: (form) => ({ file: $("#f_law", form).value, practice: $("#f_practice", form).value }),
+    card: (item) => ({ tag: "PDF", title: item.title?.ar, sub: item.summary?.ar, foot: item.file ? decodeURIComponent(item.file.split("/").pop()) : "بدون ملف" }),
+    searchText: (i) => `${i.title?.ar} ${i.title?.en} ${i.summary?.ar}`,
+  },
 };
 
 function renderCounts() {
   if (!state.data) return;
-  ["practices", "cases", "blog"].forEach((k) => {
+  ["practices", "cases", "blog", "laws"].forEach((k) => {
     $$(`[data-count="${k}"]`).forEach((el) => (el.textContent = (state.data[k] || []).length));
   });
 }
@@ -511,7 +531,8 @@ function wireDrops(form) {
       fd.append(kind === "image" ? "image" : "document", file);
       $(`#f_${kind}_name`, form).textContent = "جارٍ الرفع…";
       try {
-        const { path } = await api(kind === "image" ? "/api/upload" : "/api/upload-doc", { method: "POST", body: fd });
+        const endpoint = kind === "image" ? "/api/upload" : kind === "law" ? "/api/upload-law" : "/api/upload-doc";
+        const { path } = await api(endpoint, { method: "POST", body: fd });
         $(`#f_${kind}`, form).value = path;
         toast(kind === "image" ? "تم رفع الصورة" : "تم رفع الملف");
       } catch (err) {

@@ -220,15 +220,15 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
 .field > label, .field-label { font-size: 13.5px; font-weight: 600; color: var(--text-2); }
 .field .hint, .hint { font-size: 12.5px; color: var(--muted); font-weight: 400; }
-.input, .field input[type="text"], .field input[type="email"], .field input[type="password"], .field input[type="tel"], .field textarea {
+.input, .field input[type="text"], .field input[type="email"], .field input[type="password"], .field input[type="tel"], .field textarea, .field select {
   width: 100%; padding: 10px 13px; border-radius: 10px;
   background: var(--bg-2); border: 1px solid var(--line-2); color: var(--text);
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   font-size: 14.5px; line-height: 1.6;
 }
 .field textarea { resize: vertical; min-height: 88px; }
-.input:hover, .field input:hover, .field textarea:hover { border-color: rgba(255, 255, 255, 0.18); }
-.input:focus, .field input:focus, .field textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(59, 158, 255, 0.15); background: var(--bg); }
+.input:hover, .field input:hover, .field textarea:hover, .field select:hover { border-color: rgba(255, 255, 255, 0.18); }
+.input:focus, .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(59, 158, 255, 0.15); background: var(--bg); }
 .input::placeholder, .field input::placeholder, .field textarea::placeholder { color: #5d5d66; }
 [dir="ltr"].input, .field [dir="ltr"] { text-align: left; }
 
@@ -481,3 +481,5 @@ details.help code { background: var(--surface-3); padding: 1px 6px; border-radiu
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.field select { cursor: pointer; }

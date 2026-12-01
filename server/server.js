@@ -16,7 +16,7 @@ const { codeVersion } = require("./lib/codeVersion");
 
 /** بصمة الكود الذي يعمل الآن — المشغّل يعيد تشغيل اللوحة إن تغيّر الكود على القرص. */
 const RUNNING_VERSION = codeVersion();
-const { upload, uploadDoc, publicPathFor, publicDocPathFor } = require("./lib/upload");
+const { upload, uploadDoc, uploadLaw, publicPathFor, publicDocPathFor, publicLawPathFor } = require("./lib/upload");
 const {
   isNonEmptyString,
   isBilingual,
@@ -341,10 +341,25 @@ function buildBlogRecord(body, existingId, list = []) {
   };
 }
 
+function buildLawRecord(body, existingId, list = []) {
+  if (!isBilingual(body.title, 300)) throw new Error("اسم النظام مطلوب باللغتين.");
+  if (!isBilingual(body.summary, 1000)) throw new Error("الوصف المختصر مطلوب باللغتين.");
+  if (!isNonEmptyString(body.file, 300) || !isSafeAssetPath(body.file)) throw new Error("ارفعي ملف PDF للنظام.");
+  const practice = isValidId(body.practice) ? body.practice : "";
+  return {
+    id: existingId || newIdFor(body, "law", list),
+    practice,
+    title: { ar: body.title.ar.trim(), en: body.title.en.trim() },
+    summary: { ar: body.summary.ar.trim(), en: body.summary.en.trim() },
+    file: body.file,
+  };
+}
+
 const COLLECTIONS = {
   practices: { key: "practices", build: buildPracticeRecord },
   cases: { key: "cases", build: buildCaseRecord },
   blog: { key: "blog", build: buildBlogRecord },
+  laws: { key: "laws", build: buildLawRecord },
 };
 
 Object.values(COLLECTIONS).forEach(({ key, build }) => {
@@ -428,6 +443,19 @@ app.post("/api/upload-doc", auth.requireAuth, (req, res) => {
       return res.status(400).json({ ok: false, error: "لم يتم إرسال أي ملف." });
     }
     res.json({ ok: true, path: publicDocPathFor(req.file.filename) });
+  });
+});
+
+// ---------- law document (PDF) upload ----------
+app.post("/api/upload-law", auth.requireAuth, (req, res) => {
+  uploadLaw.single("document")(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ ok: false, error: err.message });
+    }
+    if (!req.file) {
+      return res.status(400).json({ ok: false, error: "لم يتم إرسال أي ملف." });
+    }
+    res.json({ ok: true, path: publicLawPathFor(req.file.filename) });
   });
 });
 

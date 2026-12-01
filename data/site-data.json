@@ -548,5 +548,20 @@
         "en": "Reviewing contracts and documents before disputes lowers the chance of disruption."
       }
     }
+  ],
+  "laws": [
+    {
+      "id": "enforcement-law",
+      "practice": "enforcement",
+      "title": {
+        "ar": "نظام التنفيذ",
+        "en": "Enforcement Law"
+      },
+      "summary": {
+        "ar": "نظام التنفيذ الجديد، المواد ١–٦٥، مع فهرس الأبواب والفصول.",
+        "en": "The new Enforcement Law, Articles 1–65, with an index of parts and chapters (Arabic)."
+      },
+      "file": "assets/legal-documents/publications/execution-law.pdf"
+    }
   ]
 }

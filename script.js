@@ -10,6 +10,12 @@ const content = {
     navConsulting: "الأعمال الاستشارية",
     navCases: "قضايانا",
     navBlog: "المدونة",
+    navLaws: "الأنظمة واللوائح",
+    lawsLead:
+      "أنظمة ولوائح سعودية بصيغة PDF، متاحة للاطلاع والتحميل.",
+    lawDownload: "تحميل الملف",
+    lawOpen: "فتح الملف",
+    relatedLaws: "أنظمة ذات صلة",
     navContact: "تواصل معنا",
     bookConsultation: "احجز استشارة",
     privacy: "سياسة الخصوصية",
@@ -118,6 +124,12 @@ const content = {
     navConsulting: "Advisory",
     navCases: "Cases",
     navBlog: "Insights",
+    navLaws: "Laws & Regulations",
+    lawsLead:
+      "Saudi laws and regulations in PDF format, available to view and download.",
+    lawDownload: "Download",
+    lawOpen: "Open file",
+    relatedLaws: "Related laws",
     navContact: "Contact",
     bookConsultation: "Book Consultation",
     privacy: "Privacy Policy",
@@ -236,7 +248,7 @@ const DEFAULT_LANG = "ar";
 const SUPPORTED_LANGS = ["ar", "en"];
 
 /** الصفحات الثابتة التي يعرفها الموجّه (بدون الصفحات التفصيلية ذات المعرّف). */
-const STATIC_PAGES = ["", "about", "practices", "consulting", "cases", "blog", "contact", "privacy", "terms"];
+const STATIC_PAGES = ["", "about", "practices", "consulting", "cases", "blog", "laws", "contact", "privacy", "terms"];
 /** الصفحات التفصيلية: المقطع الأول ثم معرّف العنصر. */
 const DETAIL_PAGES = ["practice", "case", "article"];
 
@@ -335,6 +347,10 @@ const SEO_TEXT = {
       description:
         "احجز استشارة قانونية مع مكتب جاد العبدالله للمحاماة في جيزان. تواصل هاتفيًا أو عبر واتساب أو البريد الإلكتروني من الأحد إلى الخميس.",
     },
+    laws: {
+      title: "الأنظمة واللوائح | جاد العبدالله للمحاماة",
+      description: "أنظمة ولوائح سعودية بصيغة PDF للاطلاع والتحميل، ومنها نظام التنفيذ، من مكتب جاد العبدالله للمحاماة في جيزان.",
+    },
     privacy: {
       title: "سياسة الخصوصية | جاد العبدالله للمحاماة",
       description: "كيف يتعامل مكتب جاد العبدالله للمحاماة مع بياناتك الشخصية والمعلومات التي تشاركها عبر الموقع.",
@@ -384,6 +400,10 @@ const SEO_TEXT = {
       title: "Contact Us | Book a Legal Consultation",
       description:
         "Book a legal consultation with Jad Alabdullah Law Firm in Jazan. Reach us by phone, WhatsApp, or email, Sunday to Thursday.",
+    },
+    laws: {
+      title: "Laws & Regulations | Jad Law Firm",
+      description: "Saudi laws and regulations in PDF to view and download, including the Enforcement Law, from Jad Alabdullah Law Firm in Jazan.",
     },
     privacy: {
       title: "Privacy Policy | Jad Law Firm",
@@ -1224,6 +1244,20 @@ const caseWins = [
       ar: "تقديم رد منظم على أسباب الاستئناف وتدعيم سلامة الحكم.",
       en: "Submitted a structured response to the appeal grounds supporting the judgment.",
     },
+  },
+];
+
+/** الأنظمة واللوائح المتاحة للتحميل. تُستبدل من data/site-data.json إن وُجدت. */
+const lawsLibrary = [
+  {
+    id: "enforcement-law",
+    practice: "enforcement",
+    title: { ar: "نظام التنفيذ", en: "Enforcement Law" },
+    summary: {
+      ar: "نظام التنفيذ الجديد، المواد ١–٦٥، مع فهرس الأبواب والفصول.",
+      en: "The new Enforcement Law, Articles 1–65, with an index of parts and chapters (Arabic).",
+    },
+    file: "assets/legal-documents/publications/execution-law.pdf",
   },
 ];
 
@@ -2189,6 +2223,7 @@ function practiceDetail(id) {
           <ul class="service-list">${item.services[lang].map((service) => `<li>${service}</li>`).join("")}</ul>
         </div>
       </div>
+      ${relatedLawsSection(item.id)}
     `,
   );
 }
@@ -2204,6 +2239,39 @@ function consultingPage() {
       ${methodSection()}
     `,
   );
+}
+
+function lawCard(item) {
+  const href = "/" + encodeURI(String(item.file || "").replace(/^\//, ""));
+  return `
+    <article class="article-card law-card">
+      <span class="pill">${icon("file-text")} PDF</span>
+      <h3>${local(item.title)}</h3>
+      <p>${local(item.summary)}</p>
+      <div class="case-card-actions">
+        <a class="dark-button" href="${href}" download>${icon("book-open")} ${t("lawDownload")}</a>
+        <a class="file-link" href="${href}" target="_blank" rel="noreferrer">${t("lawOpen")}</a>
+      </div>
+    </article>
+  `;
+}
+
+function lawsPage() {
+  const body = lawsLibrary.length
+    ? `<div class="blog-grid">${lawsLibrary.map((item) => lawCard(item)).join("")}</div>`
+    : `<div class="contact-card"><p>${lang === "ar" ? "لا توجد ملفات منشورة حاليًا." : "No files are published yet."}</p></div>`;
+  return subPage(t("navLaws"), t("lawsLead"), body);
+}
+
+function relatedLawsSection(practiceId) {
+  const related = lawsLibrary.filter((item) => item.practice === practiceId);
+  if (!related.length) return "";
+  return `
+    <section class="related-laws">
+      <h2>${t("relatedLaws")}</h2>
+      <div class="blog-grid">${related.map((item) => lawCard(item)).join("")}</div>
+    </section>
+  `;
 }
 
 function blogPage() {
@@ -2297,6 +2365,8 @@ function pageMarkup(route) {
       return blogPage();
     case "article":
       return articlePage(route.id);
+    case "laws":
+      return lawsPage();
     case "contact":
       return contactPage();
     case "privacy":
@@ -2550,6 +2620,9 @@ function applySiteData(dataFile) {
   }
   if (Array.isArray(dataFile.blog) && dataFile.blog.length) {
     replaceArray(blogPosts, dataFile.blog);
+  }
+  if (Array.isArray(dataFile.laws)) {
+    replaceArray(lawsLibrary, dataFile.laws);
   }
 }
 

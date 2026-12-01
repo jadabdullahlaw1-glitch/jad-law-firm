@@ -167,7 +167,7 @@ async function commitAll(message) {
   } catch {
     // ملف دخيل لا يمكن قراءته (مثل ملف حجزه برنامج الحماية) لا يوقف النشر.
     await git(["add", "-u"]);
-    for (const p of ["data", "assets", "case", "article", "practice", "en", "sitemap.xml", "404.html"]) {
+    for (const p of ["data", "assets", "case", "article", "practice", "laws", "en", "sitemap.xml", "404.html"]) {
       try {
         await git(["add", "--", p]);
       } catch {
