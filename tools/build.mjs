@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 /**
  * التوليد المسبق (Pre-rendering) للموقع.
  *
@@ -369,7 +370,13 @@ function main() {
   if (!fs.existsSync(TEMPLATE_FILE)) {
     throw new Error("index.template.html غير موجود — لا يمكن توليد الصفحات.");
   }
-  const template = fs.readFileSync(TEMPLATE_FILE, "utf8");
+  // رقم نسخة لملفي script.js و styles.css حتى يحمّل المتصفح أحدث نسخة بعد كل تحديث
+  const assetVersion = (file) =>
+    crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT, file))).digest("hex").slice(0, 10);
+  const template = fs
+    .readFileSync(TEMPLATE_FILE, "utf8")
+    .replace('href="/styles.css"', `href="/styles.css?v=${assetVersion("styles.css")}"`)
+    .replace('src="/script.js"', `src="/script.js?v=${assetVersion("script.js")}"`);
   const site = loadSite();
   const { practices, caseWins, blogPosts } = site.collections();
 
