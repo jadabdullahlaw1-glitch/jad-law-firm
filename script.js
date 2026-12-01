@@ -12,7 +12,7 @@ const content = {
     navBlog: "المدونة",
     navLaws: "الأنظمة واللوائح",
     lawsLead:
-      "أنظمة ولوائح سعودية بصيغة PDF، متاحة للاطلاع والتحميل.",
+      "أنظمة ولوائح بصيغة PDF، متاحة للاطلاع والتحميل.",
     lawDownload: "تحميل الملف",
     lawOpen: "فتح الملف",
     relatedLaws: "أنظمة ذات صلة",
@@ -126,7 +126,7 @@ const content = {
     navBlog: "Insights",
     navLaws: "Laws & Regulations",
     lawsLead:
-      "Saudi laws and regulations in PDF format, available to view and download.",
+      "Laws and regulations in PDF format, available to view and download.",
     lawDownload: "Download",
     lawOpen: "Open file",
     relatedLaws: "Related laws",
@@ -349,7 +349,7 @@ const SEO_TEXT = {
     },
     laws: {
       title: "الأنظمة واللوائح | جاد العبدالله للمحاماة",
-      description: "أنظمة ولوائح سعودية بصيغة PDF للاطلاع والتحميل، ومنها نظام التنفيذ، من مكتب جاد العبدالله للمحاماة في جيزان.",
+      description: "أنظمة ولوائح بصيغة PDF للاطلاع والتحميل، ومنها نظام التنفيذ، من مكتب جاد العبدالله للمحاماة في جيزان.",
     },
     privacy: {
       title: "سياسة الخصوصية | جاد العبدالله للمحاماة",
@@ -403,7 +403,7 @@ const SEO_TEXT = {
     },
     laws: {
       title: "Laws & Regulations | Jad Law Firm",
-      description: "Saudi laws and regulations in PDF to view and download, including the Enforcement Law, from Jad Alabdullah Law Firm in Jazan.",
+      description: "Laws and regulations in PDF to view and download, including the Enforcement Law, from Jad Alabdullah Law Firm in Jazan.",
     },
     privacy: {
       title: "Privacy Policy | Jad Law Firm",
