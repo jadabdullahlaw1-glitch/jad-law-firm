@@ -121,7 +121,7 @@ echo   ============================================================
 echo.
 set /p GH_TOKEN=رمز الدخول:
 if not "!GH_TOKEN!"=="" (
-  git remote set-url origin https://!GH_TOKEN!@github.com/Abdelrhmanmansoor/jad-law-firm.git
+  git remote set-url origin https://!GH_TOKEN!@github.com/jadabdullahlaw1-glitch/jad-law-firm.git
   echo.
   echo تم الربط بنجاح. لن يتم طلب هذا مرة أخرى.
   timeout /t 2 >nul

@@ -5,10 +5,10 @@ title لوحة تحكم جاد العبدالله
 rem ======================================================================
 rem  لوحة تحكم جاد العبدالله — تشغيل بضغطة واحدة
 rem  يعمل من أي مكان: يجد مجلد الموقع، يحدّثه من GitHub، ثم يفتح اللوحة.
-rem  تطوير: solimanx.com
+rem تطوير: solimanx.com
 rem ======================================================================
 
-set "REPO=https://github.com/Abdelrhmanmansoor/jad-law-firm.git"
+set "REPO=https://github.com/jadabdullahlaw1-glitch/jad-law-firm"
 if defined JAD_REPO set "REPO=%JAD_REPO%"
 set "SAVED=%APPDATA%\JadAdmin\project-path.txt"
 set "JAD_UPDATED="

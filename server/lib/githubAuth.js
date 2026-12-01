@@ -19,7 +19,7 @@ const { execFile } = require("child_process");
 const { ROOT_DIR, DATA_DIR } = require("./paths");
 
 const TOKEN_FILE = path.join(DATA_DIR, ".github-token");
-const DEFAULT_REPO = "Abdelrhmanmansoor/jad-law-firm";
+const DEFAULT_REPO = "jadabdullahlaw1-glitch/jad-law-firm";
 const CHECK_CACHE_MS = 5 * 60 * 1000;
 
 let cachedCheck = null;
@@ -132,10 +132,15 @@ async function migrateLegacyRemote() {
   } catch {
     return { migrated: false };
   }
+  // المستودع انتقل إلى حساب المكتب: نحدّث الرابط القديم مباشرة إلى مستودع المكتب.
+  if (!url.includes("@") && /github\.com[/:]Abdelrhmanmansoor\/jad-law-firm(?:\.git)?\/?$/i.test(url.trim())) {
+    await git(["remote", "set-url", "origin", cleanRemoteUrl(DEFAULT_REPO)]);
+    return { migrated: true };
+  }
   const match = url.match(/^https:\/\/(?:([^:@/]+):)?([^@/]+)@github\.com\/(.+?)(?:\.git)?\/?$/i);
   if (!match) return { migrated: false };
   const embedded = decodeURIComponent(match[2]);
-  const slug = match[3];
+  const slug = /^Abdelrhmanmansoor\/jad-law-firm$/i.test(match[3]) ? DEFAULT_REPO : match[3];
   if (!readToken() && looksLikeToken(embedded)) writeToken(embedded);
   await git(["remote", "set-url", "origin", cleanRemoteUrl(slug)]);
   return { migrated: true };

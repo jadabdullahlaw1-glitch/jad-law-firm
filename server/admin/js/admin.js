@@ -721,7 +721,7 @@ function renderStatus() {
   $("#ghState").textContent = t ? t.message : "…";
   $("#ovExpiry").textContent = expiryText(t);
   $("#ghExpiry").textContent = expiryText(t);
-  $("#ghRepo").textContent = t?.repo || "Abdelrhmanmansoor/jad-law-firm";
+  $("#ghRepo").textContent = t?.repo || "jadabdullahlaw1-glitch/jad-law-firm";
   $("#ovLast").textContent = s?.lastPublish ? relativeTime(s.lastPublish.at) : "—";
 
   const pending = s?.pending || 0;
