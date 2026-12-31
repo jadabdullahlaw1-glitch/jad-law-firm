@@ -2549,6 +2549,39 @@ document.addEventListener("keydown", (event) => {
 
 document.getElementById("panelClose").addEventListener("click", closeMobilePanel);
 
+/**
+ * هل جاء الزائر من إعلان Google؟ يضيف Google أحد هذه المعرّفات للرابط عند النقر على الإعلان.
+ * نحفظ تاريخ الزيارة فقط (بلا المعرّف) لمدة 30 يومًا، حتى يُعرف المصدر لو عاد الزائر لاحقًا.
+ */
+const AD_VISIT_KEY = "jad-ad-visit";
+const AD_VISIT_TTL = 30 * 24 * 60 * 60 * 1000;
+let cameFromAd = /[?&](gclid|gbraid|wbraid)=[^&]/.test(window.location.search);
+try {
+  if (cameFromAd) localStorage.setItem(AD_VISIT_KEY, String(Date.now()));
+  else cameFromAd = Date.now() - Number(localStorage.getItem(AD_VISIT_KEY) || 0) < AD_VISIT_TTL;
+} catch {
+  /* التخزين محجوب: نكتفي بما في الرابط */
+}
+
+function whatsappIntro() {
+  if (lang === "ar") return `السلام عليكم، أرغب في استشارة قانونية (${cameFromAd ? "إعلان قوقل" : "من الموقع"})`;
+  return `Hello, I would like a legal consultation (${cameFromAd ? "Google ad" : "from the website"})`;
+}
+
+function whatsappLink(text) {
+  return `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+// أزرار واتساب: نكتب نص الرسالة لحظة الضغط، فيشمل كل الأزرار وباللغة الحالية.
+document.addEventListener(
+  "click",
+  (event) => {
+    const link = event.target.closest('a[href^="https://wa.me/"]');
+    if (link) link.href = whatsappLink(whatsappIntro());
+  },
+  true,
+);
+
 /** رابط واتساب يحمل بيانات النموذج في نص الرسالة، ويتجاوز الحقول الفارغة. */
 function contactFormLink(form) {
   const data = new FormData(form);
@@ -2562,12 +2595,7 @@ function contactFormLink(form) {
     .map(([field, label]) => [t(label), String(data.get(field) ?? "").trim()])
     .filter(([, value]) => value)
     .map(([label, value]) => `${label}: ${value}`);
-  const intro =
-    lang === "ar"
-      ? "السلام عليكم، أرغب في استشارة قانونية (من الموقع)"
-      : "Hello, I would like a legal consultation (from the website)";
-  const text = [intro, "", ...lines].join("\n");
-  return `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`;
+  return whatsappLink([whatsappIntro(), "", ...lines].join("\n"));
 }
 
 document.addEventListener("submit", (event) => {
