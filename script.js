@@ -98,7 +98,7 @@ const content = {
     formEmail: "البريد الإلكتروني",
     formService: "نوع الخدمة",
     formMessage: "الرسالة",
-    formSubmit: "إرسال",
+    formSubmit: "إرسال عبر واتساب",
     directContact: "تواصل مباشر",
     privacyTitle: "سياسة الخصوصية",
     privacyBody:
@@ -211,7 +211,7 @@ const content = {
     formEmail: "Email",
     formService: "Service Type",
     formMessage: "Message",
-    formSubmit: "Send",
+    formSubmit: "Send via WhatsApp",
     directContact: "Direct Contact",
     privacyTitle: "Privacy Policy",
     privacyBody:
@@ -2308,14 +2308,14 @@ function contactPage() {
           <a href="mailto:${siteConfig.email}">${siteConfig.email}</a>
         </div>
         <form class="contact-card contact-form">
-          <input placeholder="${t("formName")}" required />
-          <input placeholder="${t("formPhone")}" required />
-          <input type="email" placeholder="${t("formEmail")}" />
-          <select>
-            <option>${t("formService")}</option>
+          <input name="name" placeholder="${t("formName")}" required />
+          <input name="phone" placeholder="${t("formPhone")}" required />
+          <input name="email" type="email" placeholder="${t("formEmail")}" />
+          <select name="service">
+            <option value="">${t("formService")}</option>
             ${practices.map((item) => `<option>${local(item.title)}</option>`).join("")}
           </select>
-          <textarea placeholder="${t("formMessage")}"></textarea>
+          <textarea name="message" maxlength="1000" placeholder="${t("formMessage")}"></textarea>
           <button class="dark-button" type="submit">${t("formSubmit")}</button>
         </form>
       </div>
@@ -2549,12 +2549,31 @@ document.addEventListener("keydown", (event) => {
 
 document.getElementById("panelClose").addEventListener("click", closeMobilePanel);
 
+/** رابط واتساب يحمل بيانات النموذج في نص الرسالة، ويتجاوز الحقول الفارغة. */
+function contactFormLink(form) {
+  const data = new FormData(form);
+  const lines = [
+    ["name", "formName"],
+    ["phone", "formPhone"],
+    ["email", "formEmail"],
+    ["service", "formService"],
+    ["message", "formMessage"],
+  ]
+    .map(([field, label]) => [t(label), String(data.get(field) ?? "").trim()])
+    .filter(([, value]) => value)
+    .map(([label, value]) => `${label}: ${value}`);
+  const intro =
+    lang === "ar"
+      ? "السلام عليكم، أرغب في استشارة قانونية (من الموقع)"
+      : "Hello, I would like a legal consultation (from the website)";
+  const text = [intro, "", ...lines].join("\n");
+  return `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
 document.addEventListener("submit", (event) => {
   if (event.target.matches(".contact-form")) {
     event.preventDefault();
-    const note = lang === "ar" ? "تم تجهيز الطلب. يرجى التواصل عبر واتساب لإرساله مباشرة." : "Your request is ready. Please continue through WhatsApp to send it directly.";
-    alert(note);
-    window.open(`https://wa.me/${siteConfig.whatsapp}`, "_blank", "noopener,noreferrer");
+    window.open(contactFormLink(event.target), "_blank", "noopener,noreferrer");
   }
 });
 
@@ -2589,6 +2608,8 @@ function applySiteData(dataFile) {
     const whatsappHref = `https://wa.me/${siteConfig.whatsapp}`;
     const whatsappFloat = document.getElementById("whatsappFloat");
     if (whatsappFloat) whatsappFloat.href = whatsappHref;
+    const topbarPhone = document.getElementById("topbarPhoneLink");
+    if (topbarPhone) topbarPhone.href = `tel:${siteConfig.phone}`;
     const footerPhone = document.getElementById("footerPhoneLink");
     const footerPhoneText = document.getElementById("footerPhoneText");
     if (footerPhone) footerPhone.href = `tel:${siteConfig.phone}`;

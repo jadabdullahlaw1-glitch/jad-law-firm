@@ -259,6 +259,7 @@ function localiseContact(html, site) {
   const { phone, whatsapp, email } = site.siteConfig;
   return html
     .replace(/(id="whatsappFloat"[\s\S]{0,80}?href=")[^"]*(")/, `$1https://wa.me/${whatsapp}$2`)
+    .replace(/(id="topbarPhoneLink" href="tel:)[^"]*(")/, `$1${phone}$2`)
     .replace(/(id="footerPhoneLink" href="tel:)[^"]*(")/, `$1${phone}$2`)
     .replace(/(id="footerPhoneText"[^>]*>)[^<]*(<)/, `$1${phone}$2`)
     .replace(/(id="footerEmailLink" href="mailto:)[^"]*(")/, `$1${email}$2`)
